@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Orarul profesorilor — LT „L. Blaga”</title>
+<title>Orarul profesorilor și claselor — LT „L. Blaga”</title>
 <style>
     * { box-sizing: border-box; }
     body {
@@ -236,11 +236,34 @@
     .tag-same { display: inline-block; margin-top: 8px; font-size: 11.5px; font-weight: 700; background: #e6f0fa; color: #1d4f80; border-radius: 7px; padding: 2px 8px; }
     .empty { background: white; border-radius: 12px; padding: 14px; color: #64748b; font-size: 14px; border: 1px dashed #cbd5e1; }
 
+    /* ===== Orarul clasei ===== */
+    .class-controls { grid-template-columns: minmax(180px, 320px) auto; justify-content: start; }
+    .class-grid { display: grid; gap: 6px 28px; margin-top: 14px; grid-template-rows: repeat(4, auto); grid-auto-flow: column; justify-content: start; }
+    .class-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .class-row .lvl { width: 34px; font-size: 13px; font-weight: 800; color: #94a3b8; text-align: right; margin-right: 4px; }
+    .class-row button {
+        height: 36px; min-width: 52px; padding: 0 10px; font-size: 15px;
+        background: white; color: #173f63; border: 1px solid #cbd5e1; border-radius: 9px;
+    }
+    .class-row button:hover { background: #e8f0f7; }
+    .class-row button.on { background: #173f63; color: white; border-color: #173f63; }
+    .subj-name { font-size: 17px; line-height: 1.15; font-weight: 800; color: #0b5b97; }
+    .tch { margin-top: 4px; font-size: 12px; color: #475569; line-height: 1.35; }
+    .tch-link { all: unset; cursor: pointer; }
+    .tch-link:hover { text-decoration: underline; color: #173f63; }
+    .class-link { cursor: pointer; }
+    .class-link:hover { text-decoration: underline; }
+    .lesson-count { font-size: 11px; color: #94a3b8; display: block; margin-top: 3px; }
+
     @media (max-width: 800px) {
         .free-row { grid-template-columns: 1fr; }
         .seg { flex-wrap: nowrap; gap: 4px; }
         .seg button, #hourSeg button { flex: 1; min-width: 0; padding: 6px 2px; font-size: 14px; }
         .controls { grid-template-columns: 1fr; }
+        .class-controls { grid-template-columns: 1fr; }
+        .class-grid { grid-template-rows: none; grid-auto-flow: row; }
+        .class-row .lvl { width: 22px; }
+        .class-row button { min-width: 44px; padding: 0 6px; }
         .teacher-name { font-size: 21px; }
         .top h1 { font-size: 23px; }
     }
@@ -266,6 +289,7 @@
 <div class="wrap">
     <nav class="tabs">
         <button type="button" class="tab active" data-view="viewTeacher">Orarul profesorului</button>
+        <button type="button" class="tab" data-view="viewClass">Orarul clasei</button>
         <button type="button" class="tab" data-view="viewFree">Cine e liber</button>
     </nav>
 
@@ -308,6 +332,41 @@
         </table>
     </div>
 
+    </section>
+
+    <section id="viewClass" class="view" hidden>
+        <div class="search-card">
+            <div class="controls class-controls">
+                <div>
+                    <label for="classSelect">Alege clasa</label>
+                    <select id="classSelect"></select>
+                </div>
+                <button onclick="window.print()">Tipărește</button>
+            </div>
+            <div id="classGrid" class="class-grid"></div>
+        </div>
+
+        <div class="info">
+            <div id="className" class="teacher-name"></div>
+            <div class="hint">Disciplina este evidențiată mare • profesorul și cabinetul sunt mai mici • apasă pe numele profesorului ca să-i vezi orarul</div>
+        </div>
+
+        <div class="table-card">
+            <table id="classTable">
+                <thead>
+                    <tr>
+                        <th style="width:105px">Ora</th>
+                        <th>Luni</th>
+                        <th>Marți</th>
+                        <th>Miercuri</th>
+                        <th>Joi</th>
+                        <th>Vineri</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <div id="classStats" class="stats"></div>
     </section>
 
     <section id="viewFree" class="view" hidden>
@@ -374,7 +433,7 @@ function lessonHTML(items) {
         const room = item.room ? '<div class="room">cab. ' + item.room + '</div>' : "";
         return `
             <div class="lesson">
-                <div class="class-name">${item.class}</div>
+                <div class="class-name"><span class="class-link" data-class="${item.class}" title="Vezi orarul clasei ${item.class}">${item.class}</span></div>
                 <div class="subject">${item.subject}${group}</div>
                 ${room}
             </div>
@@ -407,7 +466,11 @@ function showTeacher(name) {
             if (items.length) {
                 td.classList.add("clickable");
                 td.title = "Apasă ca să vezi cine poate înlocui";
-                td.addEventListener("click", () => openFree(name, day, lesson));
+                td.addEventListener("click", e => {
+                    const c = e.target.closest(".class-link");
+                    if (c) openClass(c.dataset.class);
+                    else openFree(name, day, lesson);
+                });
             }
             tr.appendChild(td);
         });
@@ -599,7 +662,10 @@ function renderFree() {
 function showView(id) {
     document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== id; });
     document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.view === id));
-    try { history.replaceState(null, "", id === "viewFree" ? "#liberi" : location.pathname + location.search); } catch (e) {}
+    let hash = location.pathname + location.search;
+    if (id === "viewFree") hash = "#liberi";
+    else if (id === "viewClass") hash = "#clasa-" + classState.cls;
+    try { history.replaceState(null, "", hash); } catch (e) {}
 }
 
 // Din orarul profesorului: click pe o lecție → cine o poate înlocui
@@ -667,11 +733,136 @@ function initFree() {
     if (location.hash === "#liberi") showView("viewFree");
 }
 
+/* =====================================================================
+   ORARUL CLASEI
+   ===================================================================== */
+// classSchedules["5A"]["Luni"][1] = [{teacher, subject, group, room}, ...]
+const classSchedules = {};
+teachers.forEach(t => {
+    days.forEach(day => {
+        for (let h = 1; h <= 7; h++) {
+            (schedules[t][day][h] || []).forEach(it => {
+                const c = it.class;
+                if (!classSchedules[c]) {
+                    classSchedules[c] = {};
+                    days.forEach(d => classSchedules[c][d] = {});
+                }
+                (classSchedules[c][day][h] = classSchedules[c][day][h] || [])
+                    .push({ teacher: t, subject: it.subject, group: it.group, room: it.room });
+            });
+        }
+    });
+});
+const classes = Object.keys(classSchedules).sort((a, b) =>
+    parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b, "ro"));
+
+const classState = { cls: classes.includes("5A") ? "5A" : classes[0] };
+const classSelect = document.getElementById("classSelect");
+const classGrid = document.getElementById("classGrid");
+const classNameEl = document.getElementById("className");
+const classTbody = document.querySelector("#classTable tbody");
+const classStats = document.getElementById("classStats");
+
+// „GURANDA ADRIAN” → „Guranda Adrian”
+function niceName(t) {
+    return t.toLocaleLowerCase("ro").replace(/(^|[\s-])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase("ro"));
+}
+
+function classCellHTML(items) {
+    if (!items || !items.length) return '<div class="free">—</div>';
+    // aceeași disciplină la mai mulți profesori (pe grupe) → o singură dată, cu toți profesorii
+    const bySubj = new Map();
+    items.forEach(it => {
+        const k = it.subject + "|" + it.group;
+        if (!bySubj.has(k)) bySubj.set(k, []);
+        bySubj.get(k).push(it);
+    });
+    return [...bySubj.values()].map(list => {
+        const it = list[0];
+        const group = it.group ? " • gr. " + it.group : "";
+        const tch = list.map(x =>
+            `<button type="button" class="tch-link" data-teacher="${x.teacher}" title="Vezi orarul profesorului">${niceName(x.teacher)}</button>`
+        ).join("<br>");
+        const rooms = [...new Set(list.map(x => x.room).filter(Boolean))];
+        const room = rooms.length ? '<div class="room">cab. ' + rooms.join(", ") + '</div>' : "";
+        return `
+            <div class="lesson">
+                <div class="subj-name">${it.subject}${group}</div>
+                <div class="tch">${tch}</div>
+                ${room}
+            </div>`;
+    }).join("");
+}
+
+function showClass(c) {
+    if (!classSchedules[c]) return;
+    classState.cls = c;
+    classSelect.value = c;
+    [...classGrid.querySelectorAll("button[data-class]")].forEach(b => b.classList.toggle("on", b.dataset.class === c));
+    classNameEl.textContent = "Clasa " + c;
+    classTbody.innerHTML = "";
+
+    let total = 0;
+    const perDay = {};
+    const tset = new Set();
+    for (let h = 1; h <= 7; h++) {
+        const tr = document.createElement("tr");
+        const hour = document.createElement("td");
+        hour.className = "hour";
+        hour.innerHTML = h + '<span class="time">' + times[h] + '</span>';
+        tr.appendChild(hour);
+        days.forEach(day => {
+            const td = document.createElement("td");
+            const items = classSchedules[c][day][h] || [];
+            if (items.length) { total++; perDay[day] = (perDay[day] || 0) + 1; }
+            items.forEach(it => tset.add(it.teacher));
+            td.innerHTML = classCellHTML(items);
+            tr.appendChild(td);
+        });
+        classTbody.appendChild(tr);
+    }
+    classStats.textContent = "Clasa " + c + " • " + total + " lecții pe săptămână (" +
+        days.map(d => d.slice(0, 2) + " " + (perDay[d] || 0)).join(", ") + ") • " + tset.size + " profesori.";
+    if (!document.getElementById("viewClass").hidden) showView("viewClass");
+}
+
+function openClass(c) {
+    showClass(c);
+    showView("viewClass");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function initClass() {
+    classSelect.innerHTML = classes.map(c => `<option value="${c}">${c}</option>`).join("");
+    const byLevel = {};
+    classes.forEach(c => (byLevel[parseInt(c, 10)] = byLevel[parseInt(c, 10)] || []).push(c));
+    classGrid.innerHTML = Object.keys(byLevel).sort((a, b) => a - b).map(l =>
+        `<div class="class-row"><span class="lvl">${l}</span>` +
+        byLevel[l].map(c => `<button type="button" data-class="${c}">${c}</button>`).join("") +
+        "</div>").join("");
+
+    classGrid.addEventListener("click", e => {
+        const b = e.target.closest("button[data-class]");
+        if (b) showClass(b.dataset.class);
+    });
+    classSelect.addEventListener("change", () => showClass(classSelect.value));
+    classTbody.addEventListener("click", e => {
+        const t = e.target.closest(".tch-link");
+        if (t) openTeacher(t.dataset.teacher);
+    });
+
+    const m = decodeURIComponent(location.hash).match(/^#clas[ae]-?(.*)$/i);
+    const fromHash = m && classes.find(c => c.toLowerCase() === m[1].toLowerCase());
+    showClass(fromHash || classState.cls);
+}
+
 fillSelect();
 
 const preferred = teachers.find(t => normalizeText(t).includes("guranda adrian")) || teachers[0];
 showTeacher(preferred);
+initClass();
 initFree();
+if (/^#clas/i.test(location.hash)) showView("viewClass");
 </script>
 
 </body>
