@@ -267,11 +267,8 @@
         background: white; color: #1f2937; border: 1px solid #b7dfc4; border-left: 5px solid #16a34a;
     }
     .rcard:hover { background: #f1faf4; }
-    .rcard.maybe { border-color: #ecd9a0; border-left-color: #d4a017; }
-    .rcard.maybe:hover { background: #fdf9ec; }
     .rcard b { display: block; font-size: 22px; line-height: 1.1; font-weight: 900; color: #0b5b97; }
     .rcard span { display: block; font-size: 12.5px; color: #475569; margin-top: 4px; line-height: 1.3; }
-    .sub-head { font-size: 15px; font-weight: 800; color: #7a5b00; margin: 16px 2px 8px; }
     .busy-box { margin-top: 14px; background: white; border: 1px solid #e3eaf1; border-radius: 12px; padding: 0 14px; }
     .busy-box summary { cursor: pointer; padding: 13px 0; font-weight: 700; color: #173f63; }
     .busy-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 18px; padding-bottom: 14px; font-size: 13.5px; color: #475569; }
@@ -284,7 +281,6 @@
     #roomWeek td small { display: block; font-size: 9.5px; font-weight: 500; color: #475569; margin-top: 1px; }
     .free-sum { font-size: 15px; line-height: 1.5; margin: 4px 2px 12px; }
     .free-sum b { color: #166534; }
-    .free-sum .may b { color: #7a5b00; }
     .room-link { all: unset; cursor: pointer; font-weight: 800; color: #0b5b97; }
     .room-link:hover { background: none; text-decoration: underline; }
     .room-link:focus-visible { outline: 2px solid #2d6a96; outline-offset: 2px; border-radius: 4px; }
@@ -293,7 +289,6 @@
     #roomWeek td { height: 42px; padding: 4px 2px; font-size: 15px; font-weight: 800; color: #0b5b97; }
     #roomWeek td.hour { width: 44px; color: #334155; }
     #roomWeek td.ok { background: #e9f7ee; color: #166534; font-size: 12.5px; }
-    #roomWeek td.may { background: #fdf6e0; color: #7a5b00; font-size: 12.5px; }
     #roomWeek td.res { color: #64748b; font-size: 12px; font-weight: 500; }
     #shiftTable table { min-width: 0; }
     #shiftTable th { padding: 9px 2px; font-size: 13px; }
@@ -545,7 +540,7 @@ const times = {"1": "08:00–08:45", "2": "08:55–09:40", "3": "09:50–10:35",
    ===================================================================== */
 const ROOMS_PERIOD = "11.01–30.01.2027";
 const ROOMS = {
-    "5A": "308", "5B": "303", "5C": "204", "5D": "207",
+    "5A": "308", "5B": "303", "5C": "204", "5D": "207", "5E": "304",
     "6A": "103", "6B": "302", "6C": "104", "6D": "A/2",
     "7A": "A/5", "7B": "311", "7C": "A/1", "7D": "A/4",
     "8A": "310", "8B": "214", "8C": "309", "8D": "100", "8E": "218",
@@ -559,11 +554,8 @@ const ROOMS_OLD = { "5C": "A/3", "6C": "204", "7C": "104", "8A": "A/1", "8D": "3
 const EXTRA_ROOMS = [];
 // cabinete rezervate: nu apar niciodată ca libere
 const RESERVED_ROOMS = ["A/3"];
-// lecții ținute în alt cabinet decât al clasei
-const MOVED = [
-    { cls: "7C", day: "Marți", h: 6, subject: "Informatica", room: "305" },
-    { cls: "8C", day: "Miercuri", h: 4, subject: "Informatica", room: "305" }
-];
+// lecții ținute mereu în alt cabinet, ex.: { cls: "7C", day: "Marți", h: 6, subject: "Informatica", room: "305" }
+const MOVED = [];
 const ROOMS_KEY = "cabinete " + ROOMS_PERIOD;
 
 // modificările făcute de utilizator, păstrate pe acest dispozitiv
@@ -1085,8 +1077,8 @@ function renderRooms() {
         `<button type="button" data-hour="${x}" class="${Number(x) === h ? "on" : ""}"><b>${x}</b><small>${times[x].split("–")[0]}</small></button>`).join("");
 
     const list = allRooms().map(r => ({ r, s: roomStatus(r, day, h) }));
-    const free = list.filter(x => x.s.type === "free");
-    const sport = list.filter(x => x.s.type === "sport");
+    // un cabinet e liber și când clasa lui e la educație fizică
+    const free = list.filter(x => x.s.type === "free" || x.s.type === "sport");
     const busy = list.filter(x => x.s.type === "busy");
     const card = (r, text, cls) => `<button type="button" class="rcard ${cls}" data-room="${escapeHTML(r)}"><b>${escapeHTML(r)}</b><span>${text}</span></button>`;
 
@@ -1095,12 +1087,10 @@ function renderRooms() {
         <div class="free-when">${day}, ${lessonName(h)} · ${times[h]}</div>
     </div>`;
     html += free.length
-        ? '<div class="room-list">' + free.map(x => card(x.r, freeNote(x.r, day, h), "")).join("") + "</div>"
+        ? '<div class="room-list">' + free.map(x => x.s.type === "sport"
+            ? card(x.r, x.s.here.map(y => y.c).join(", ") + " e la educație fizică", "")
+            : card(x.r, freeNote(x.r, day, h), "")).join("") + "</div>"
         : '<div class="empty">Niciun cabinet nu e liber la această oră.</div>';
-    if (sport.length) {
-        html += '<div class="sub-head">Probabil libere: clasa e la educație fizică</div><div class="room-list">' +
-            sport.map(x => card(x.r, "clasa " + x.s.here.map(y => y.c).join(", "), "maybe")).join("") + "</div>";
-    }
     html += `<details class="busy-box"><summary>Cabinete ocupate (${busy.length})</summary><div class="busy-list">` +
         busy.map(x => `<div><button type="button" class="room-link" data-room="${escapeHTML(x.r)}">${escapeHTML(x.r)}</button>: ${x.s.here.map(y => y.c + ", " + [...new Set(y.items.map(i => i.subject))].join(" / ")).join("; ")}</div>`).join("") +
         "</div></details>";
@@ -1124,16 +1114,11 @@ function renderWeek() {
     box.hidden = !r;
     if (!r) return;
 
-    const home = classesIn(r), free = [], maybe = [];
+    const home = classesIn(r), free = [];
     days.forEach(d => {
-        const f = [], m = [];
-        for (let h = 1; h <= 7; h++) {
-            const t = roomStatus(r, d, h).type;
-            if (t === "free") f.push(h); else if (t === "sport") m.push(h);
-        }
-        const text = l => `<b>${d}</b> ${l.length === 7 ? "toată ziua" : (l.length > 1 ? "lecțiile " : "lecția ") + l.join(", ")}`;
-        if (f.length) free.push(text(f));
-        if (m.length) maybe.push(text(m));
+        const f = [];
+        for (let h = 1; h <= 7; h++) if (["free", "sport"].includes(roomStatus(r, d, h).type)) f.push(h);
+        if (f.length) free.push(`<b>${d}</b> ${f.length === 7 ? "toată ziua" : (f.length > 1 ? "lecțiile " : "lecția ") + f.join(", ")}`);
     });
     let rows = "";
     for (let h = 1; h <= 7; h++) {
@@ -1142,7 +1127,7 @@ function renderWeek() {
             if (s.type === "free") return '<td class="ok">liber</td>';
             if (s.type === "reserved") return '<td class="res">rezervat</td>';
             const c = s.here.map(x => x.c).join(", ");
-            if (s.type === "sport") return `<td class="may">${c} sport</td>`;
+            if (s.type === "sport") return `<td class="ok">liber<small>${c} la sport</small></td>`;
             const guest = s.here.find(x => !home.includes(x.c));
             return `<td>${c}${guest ? "<small>" + guest.items[0].subject + "</small>" : ""}</td>`;
         }).join("") + "</tr>";
@@ -1150,8 +1135,7 @@ function renderWeek() {
     box.innerHTML = `<div class="week-head"><div><h2 class="block-title">Cabinetul ${escapeHTML(r)}</h2>
         <div class="hint" style="margin:0 2px">${home.length ? "Aici stă clasa " + home.join(", ") : RESERVED_ROOMS.includes(r) ? "Cabinet rezervat" : "Nicio clasă nu stă aici"}</div></div>
         <button type="button" class="btn-light" id="weekClose">Închide</button></div>
-        <div class="free-sum">${free.length ? "Liber: " + free.join("; ") + "." : "Nu e liber la nicio lecție."}` +
-        (maybe.length ? `<div class="may">Probabil liber, clasa e la educație fizică: ${maybe.join("; ")}.</div>` : "") + `</div>
+        <div class="free-sum">${free.length ? "Liber: " + free.join("; ") + "." : "Nu e liber la nicio lecție."}</div>
         <div class="table-card"><table><thead><tr><th style="width:44px">Ora</th>${days.map(d => `<th>${d}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function openRoom(r) {
