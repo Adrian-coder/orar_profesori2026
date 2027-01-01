@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Orarul profesorilor și claselor — LT „L. Blaga”</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#173f63">
+<meta name="apple-mobile-web-app-title" content="Orar Blaga">
 <style>
     * { box-sizing: border-box; }
     body {
@@ -255,6 +260,75 @@
     .class-link:hover { text-decoration: underline; }
     .lesson-count { font-size: 11px; color: #94a3b8; display: block; margin-top: 3px; }
 
+    /* ===== Cabinete ===== */
+    .room-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .rcard {
+        height: auto; text-align: left; padding: 11px 13px; border-radius: 12px; font-weight: 400;
+        background: white; color: #1f2937; border: 1px solid #b7dfc4; border-left: 5px solid #16a34a;
+    }
+    .rcard:hover { background: #f1faf4; }
+    .rcard.maybe { border-color: #ecd9a0; border-left-color: #d4a017; }
+    .rcard.maybe:hover { background: #fdf9ec; }
+    .rcard b { display: block; font-size: 22px; line-height: 1.1; font-weight: 900; color: #0b5b97; }
+    .rcard span { display: block; font-size: 12.5px; color: #475569; margin-top: 4px; line-height: 1.3; }
+    .sub-head { font-size: 15px; font-weight: 800; color: #7a5b00; margin: 16px 2px 8px; }
+    .busy-box { margin-top: 14px; background: white; border: 1px solid #e3eaf1; border-radius: 12px; padding: 0 14px; }
+    .busy-box summary { cursor: pointer; padding: 13px 0; font-weight: 700; color: #173f63; }
+    .busy-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 18px; padding-bottom: 14px; font-size: 13.5px; color: #475569; }
+    .busy-list b { color: #0b5b97; }
+    .block { margin-top: 24px; }
+    .block-title { font-size: 20px; font-weight: 800; color: #173f63; margin: 0 2px 4px; }
+    .block .hint { margin: 0 2px 12px; line-height: 1.45; }
+    #roomWeek { scroll-margin-top: 12px; }
+    #roomWeek table { min-width: 0; }
+    #roomWeek th { padding: 9px 2px; font-size: 13px; }
+    #roomWeek td { height: 42px; padding: 4px 2px; font-size: 15px; font-weight: 800; color: #0b5b97; }
+    #roomWeek td.hour { width: 44px; color: #334155; }
+    #roomWeek td.ok { background: #e9f7ee; color: #166534; font-size: 12.5px; }
+    #roomWeek td.may { background: #fdf6e0; color: #7a5b00; font-size: 12.5px; }
+    #roomWeek td.res { color: #64748b; font-size: 12px; font-weight: 500; }
+    #shiftTable table { min-width: 0; }
+    #shiftTable th { padding: 9px 2px; font-size: 13px; }
+    #shiftTable td { height: 38px; padding: 4px 2px; font-size: 14px; }
+    #shiftTable td.hour { width: 74px; font-size: 15px; color: #0b5b97; line-height: 1.1; }
+    #shiftTable td.hour small { display: block; font-size: 11px; font-weight: 500; color: #64748b; margin-top: 2px; }
+    #shiftTable td.ok { background: #e9f7ee; color: #166534; font-weight: 700; }
+    .week-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .btn-light { background: white; color: #173f63; border: 1px solid #cbd5e1; }
+    .btn-light:hover { background: #e8f0f7; }
+    .edit-controls { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
+    .msg { margin-top: 12px; padding: 11px 14px; border-radius: 10px; font-size: 14.5px; line-height: 1.4; background: #e9f7ee; color: #14532d; }
+    .msg.warn { background: #fff7f1; color: #7c2d12; border: 1px solid #f6d3bd; }
+    .msg:empty { display: none; }
+    .my-changes { margin-top: 14px; border-top: 1px solid #e3eaf1; padding-top: 12px; }
+    .my-changes .row { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 15px; }
+    .my-changes .row b { min-width: 42px; color: #0b5b97; }
+    .my-changes .row button { height: 32px; padding: 0 12px; font-size: 13px; margin-left: auto; }
+    .my-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .place-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+    .pl { height: auto; min-height: 58px; text-align: left; padding: 8px 11px; background: white; color: #1f2937; border: 1px solid #d7e0e8; border-radius: 10px; font-weight: 400; }
+    .pl:hover { background: #f3f8fc; }
+    .pl b { font-size: 16px; color: #0b5b97; }
+    .pl i { font-style: normal; font-weight: 700; margin-left: 6px; }
+    .pl small { display: block; font-size: 12px; color: #1d4f80; margin-top: 3px; font-weight: 700; }
+    .pl.new { background: #e6f0fa; border-color: #a9c8e4; }
+    .pl.mine { background: #fff1e6; border-color: #f0b48e; }
+    .pl.mine small { color: #b23c08; }
+    .pl .no { color: #64748b; font-weight: 400; }
+
+    .install { margin-top: 14px; background: white; color: #173f63; height: 40px; }
+    .install:hover { background: #e8f0f7; }
+    .install-help { max-width: 460px; margin: 12px auto 0; font-size: 14px; line-height: 1.5; }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 800px) {
+        .tabs { display: grid; grid-template-columns: 1fr 1fr; }
+        .tabs .tab { padding: 11px 6px; }
+        .room-list { grid-template-columns: 1fr 1fr; }
+        .edit-controls { grid-template-columns: 1fr 1fr; }
+        .edit-controls button { grid-column: 1 / -1; }
+    }
+
     @media (max-width: 800px) {
         .free-row { grid-template-columns: 1fr; }
         .seg { flex-wrap: nowrap; gap: 4px; }
@@ -284,6 +358,8 @@
 <div class="top">
     <h1>Orarul profesorilor</h1>
     <p>Liceul Teoretic „L. Blaga” • Semestrul I • 2026/2027</p>
+    <button type="button" id="installBtn" class="install" hidden>Pune pe telefon</button>
+    <div id="installHelp" class="install-help" hidden></div>
 </div>
 
 <div class="wrap">
@@ -291,6 +367,7 @@
         <button type="button" class="tab active" data-view="viewTeacher">Orarul profesorului</button>
         <button type="button" class="tab" data-view="viewClass">Orarul clasei</button>
         <button type="button" class="tab" data-view="viewFree">Cine e liber</button>
+        <button type="button" class="tab" data-view="viewRooms">Cabinete libere</button>
     </nav>
 
     <section id="viewTeacher" class="view">
@@ -389,10 +466,57 @@
         <div id="freeResult"></div>
     </section>
 
-    <div class="footer">
-        Cabinete V–XII conform amplasării 05.10–25.10.2026.
-        Modificări aplicate: 5C → A/3, 8A → A/1, 8D → 310.
-    </div>
+    <section id="viewRooms" class="view" hidden>
+        <div class="search-card free-controls">
+            <div class="free-row">
+                <div>
+                    <span class="lbl">Ziua</span>
+                    <div class="seg" id="rDaySeg"></div>
+                </div>
+                <div>
+                    <span class="lbl">Lecția</span>
+                    <div class="seg" id="rHourSeg"></div>
+                </div>
+            </div>
+        </div>
+        <div id="roomResult"></div>
+        <div id="roomWeek" class="block" hidden></div>
+
+        <div class="block">
+            <h2 class="block-title">Schimbă cabinetul unei clase</h2>
+            <p class="hint">Se schimbă imediat în tot orarul, dar numai pe acest telefon sau calculator.</p>
+            <div class="search-card">
+                <div class="edit-controls">
+                    <div>
+                        <label for="editClass">Clasa</label>
+                        <select id="editClass"></select>
+                    </div>
+                    <div>
+                        <label for="editRoom">Cabinetul</label>
+                        <input id="editRoom" type="text" list="roomOptions" placeholder="Ex.: 204, A/3" autocomplete="off">
+                        <datalist id="roomOptions"></datalist>
+                    </div>
+                    <button type="button" id="editSave">Salvează</button>
+                </div>
+                <div id="editMsg" class="msg" role="status"></div>
+                <div id="myChanges"></div>
+            </div>
+        </div>
+
+        <div class="block">
+            <h2 class="block-title">Unde stă fiecare clasă</h2>
+            <p class="hint" id="placeHint"></p>
+            <div id="placeGrid" class="place-grid"></div>
+        </div>
+
+        <div class="block">
+            <h2 class="block-title">Pentru tura a doua: când se eliberează cabinetul</h2>
+            <p class="hint">Ora la care se termină ultima lecție în cabinet. Sus sunt cabinetele care se eliberează cel mai devreme. Verde: liber cel târziu de la 12:30.</p>
+            <div id="shiftTable" class="table-card"></div>
+        </div>
+    </section>
+
+    <div class="footer" id="footer"></div>
 </div>
 
 <script>
@@ -400,6 +524,51 @@ const schedules = {"ARCEA ALA": {"Luni": {"1": [{"class": "12C", "subject": "Bio
 const teachers = ["ARCEA ALA", "ARHIP STELA", "ARSENI VIORICA", "BALAN AURELIA", "BERNIC NATALIA", "BIBICA TATIANA", "BOSCAN CAROLINA", "BOTEZAT TATIANA", "BOTNARI NATALIA", "BUCUROS DIANA", "BURDENIUC ANGELA", "BUZILA CRISTINA", "BÎRCA DOINA", "BĂBĂLĂU ALEXEI", "BĂBĂLĂU AURELIA", "CEBOTARI ANGELA", "CEBOTARI IRINA", "CERNAVCA DIANA", "CERPACOV ANGELA", "CHETRARI NATALIA", "CHIHAI NINA", "CINCILEI RODICA", "CIRIBAȘ OLGA", "CIRIMPEI ADELA", "CIUMACENCO SVETLANA", "CONDRATIUC TATIANA", "COȘCIUG ANDREI", "CUCERENCO VIRGILIA", "CUCURUZA ANA", "CUNIŢCHI VICTORIA", "DASCAL ALA", "DUBINSCAIA MARIANA", "GADÎRCA MIHAELA", "GORBATIUC ELENA", "GROSU VICTORIA-VITALINA", "GURANDA ADRIAN", "GURANDA NATALIA", "IVANOV VITALI", "MORARAȘ NATALIA", "MOSCVIN NINA", "NEGRUȚA LILIA", "PAIU ALIONA", "PAREA ANGELA", "PISARU ANATOLIE", "PLEȘCA ANA", "PLOTNICU SABINA", "PODBEREȚCHI RODICA", "POPA SVETLANA", "POȘTARI ADRIANA", "POȘTARI MARINA", "PRIPA LIUDMILA", "PĂDUREAC VIORICA", "ROBU VICTORIA", "RUSSU NADEJDA", "RUSU MARIANA", "SCRIPCARI DOINA", "SMEȘNOI ANA", "SÎRBU OLGA", "SÎRBU TATIANA", "TABURCEANU ANJELA", "URSU TUDOR", "VIZITIU NATALIA", "ZMEU LILIANA", "ȘTEFANCO ANGELA"];
 const days = ["Luni", "Marți", "Miercuri", "Joi", "Vineri"];
 const times = {"1": "08:00–08:45", "2": "08:55–09:40", "3": "09:50–10:35", "4": "10:50–11:35", "5": "11:45–12:30", "6": "12:40–13:25", "7": "13:35–14:20"};
+
+/* =====================================================================
+   AMPLASAREA CLASELOR PE CABINETE
+   Când vine o listă nouă: mută ROOMS în ROOMS_OLD, scrie lista nouă în ROOMS
+   și schimbă perioadele. Restul site-ului se actualizează singur.
+   ===================================================================== */
+const ROOMS_PERIOD = "11.01–30.01.2027";
+const ROOMS = {
+    "5A": "308", "5B": "303", "5C": "204", "5D": "207",
+    "6A": "103", "6B": "302", "6C": "104", "6D": "A/2",
+    "7A": "A/5", "7B": "311", "7C": "A/1", "7D": "A/4",
+    "8A": "310", "8B": "214", "8C": "309", "8D": "100", "8E": "218",
+    "9A": "209", "9B": "bibl.", "9C": "307", "9D": "316",
+    "10A": "312", "10B": "217", "10C": "317",
+    "11A": "203", "11B": "202", "11C": "216",
+    "12A": "318", "12B": "314", "12C": "305"
+};
+const ROOMS_OLD = { "5C": "A/3", "6C": "204", "7C": "104", "8A": "A/1", "8D": "310" };
+// cabinete care există, dar nu au acum o clasă a lor
+const EXTRA_ROOMS = [];
+// cabinete rezervate: nu apar niciodată ca libere
+const RESERVED_ROOMS = ["A/3"];
+const ROOMS_KEY = "cabinete " + ROOMS_PERIOD;
+
+// modificările făcute de utilizator, păstrate pe acest dispozitiv
+let myRooms = { classes: {}, extra: [] };
+try {
+    const saved = JSON.parse(localStorage.getItem(ROOMS_KEY));
+    if (saved && saved.classes && Array.isArray(saved.extra)) myRooms = saved;
+} catch (e) {}
+function saveMyRooms() {
+    try { localStorage.setItem(ROOMS_KEY, JSON.stringify(myRooms)); return true; } catch (e) { return false; }
+}
+function roomOf(c) {
+    return c in myRooms.classes ? myRooms.classes[c] : (ROOMS[c] || "");
+}
+function escapeHTML(t) {
+    return String(t).replace(/[&<>"]/g, x => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[x]));
+}
+// pune cabinetul actual al clasei la fiecare lecție din orar
+function applyRooms() {
+    Object.values(schedules).forEach(byDay => Object.values(byDay).forEach(byHour =>
+        Object.values(byHour).forEach(items => items.forEach(it => { it.room = escapeHTML(roomOf(it.class)); }))));
+}
+applyRooms();
 
 const select = document.getElementById("teacherSelect");
 const search = document.getElementById("search");
@@ -665,6 +834,7 @@ function showView(id) {
     let hash = location.pathname + location.search;
     if (id === "viewFree") hash = "#liberi";
     else if (id === "viewClass") hash = "#clasa-" + classState.cls;
+    else if (id === "viewRooms") hash = "#cabinete";
     try { history.replaceState(null, "", hash); } catch (e) {}
 }
 
@@ -856,13 +1026,268 @@ function initClass() {
     showClass(fromHash || classState.cls);
 }
 
+/* =====================================================================
+   CABINETE LIBERE
+   ===================================================================== */
+const el = id => document.getElementById(id);
+const roomState = { day: freeState.day, hour: freeState.hour, room: "" };
+const natural = (a, b) => a.localeCompare(b, "ro", { numeric: true });
+
+function allRooms() {
+    return [...new Set([...classes.map(roomOf), ...EXTRA_ROOMS, ...RESERVED_ROOMS, ...myRooms.extra].filter(Boolean))].sort(natural);
+}
+const classesIn = room => classes.filter(c => roomOf(c) === room);
+
+// free = nicio clasă; sport = clasa e la educație fizică; busy = ocupat
+function roomStatus(room, day, h) {
+    const here = classesIn(room).map(c => ({ c, items: classSchedules[c][day][h] || [] })).filter(x => x.items.length);
+    if (!here.length) return { type: RESERVED_ROOMS.includes(room) ? "reserved" : "free", here };
+    const sport = here.every(x => x.items.every(it => disciplineOf(it.subject, x.c) === "Educație fizică"));
+    return { type: sport ? "sport" : "busy", here };
+}
+function freeNote(room, day, h) {
+    let next = 0;
+    for (let x = h + 1; x <= 7 && !next; x++) if (roomStatus(room, day, x).type !== "free") next = x;
+    if (next) return "liber până la " + lessonName(next);
+    return h === 1 ? "liber toată ziua" : "liber până la sfârșitul zilei";
+}
+
+function renderRooms() {
+    const { day, hour: h } = roomState;
+    el("rDaySeg").innerHTML = days.map(d => `<button type="button" data-day="${d}" class="${d === day ? "on" : ""}">${d}</button>`).join("");
+    el("rHourSeg").innerHTML = Object.keys(times).map(x =>
+        `<button type="button" data-hour="${x}" class="${Number(x) === h ? "on" : ""}"><b>${x}</b><small>${times[x].split("–")[0]}</small></button>`).join("");
+
+    const list = allRooms().map(r => ({ r, s: roomStatus(r, day, h) }));
+    const free = list.filter(x => x.s.type === "free");
+    const sport = list.filter(x => x.s.type === "sport");
+    const busy = list.filter(x => x.s.type === "busy");
+    const card = (r, text, cls) => `<button type="button" class="rcard ${cls}" data-room="${escapeHTML(r)}"><b>${escapeHTML(r)}</b><span>${text}</span></button>`;
+
+    let html = `<div class="free-head">
+        <div class="free-title">Cabinete libere<span class="count">${free.length}</span></div>
+        <div class="free-when">${day}, ${lessonName(h)} · ${times[h]}</div>
+    </div>`;
+    html += free.length
+        ? '<div class="room-list">' + free.map(x => card(x.r, freeNote(x.r, day, h), "")).join("") + "</div>"
+        : '<div class="empty">Niciun cabinet nu e liber la această oră.</div>';
+    if (sport.length) {
+        html += '<div class="sub-head">Probabil libere: clasa e la educație fizică</div><div class="room-list">' +
+            sport.map(x => card(x.r, "clasa " + x.s.here.map(y => y.c).join(", "), "maybe")).join("") + "</div>";
+    }
+    html += `<details class="busy-box"><summary>Cabinete ocupate (${busy.length})</summary><div class="busy-list">` +
+        busy.map(x => `<div><b>${escapeHTML(x.r)}</b>: ${x.s.here.map(y => y.c + ", " + [...new Set(y.items.map(i => i.subject))].join(" / ")).join("; ")}</div>`).join("") +
+        "</div></details>";
+    const reserved = list.filter(x => x.s.type === "reserved").map(x => escapeHTML(x.r));
+    if (reserved.length) html += `<p class="stats">${reserved.length > 1 ? "Cabinete rezervate" : "Cabinet rezervat"}: ${reserved.join(", ")}.</p>`;
+    const noRoom = classes.filter(c => !roomOf(c));
+    if (noRoom.length) html += `<p class="stats">Nu știu cabinetul pentru: ${noRoom.join(", ")}. Le poți adăuga mai jos.</p>`;
+    el("roomResult").innerHTML = html;
+    renderWeek();
+}
+
+function renderWeek() {
+    const box = el("roomWeek"), r = roomState.room;
+    box.hidden = !r;
+    if (!r) return;
+    const home = classesIn(r);
+    let rows = "";
+    for (let h = 1; h <= 7; h++) {
+        rows += `<tr><td class="hour">${h}</td>` + days.map(d => {
+            const s = roomStatus(r, d, h);
+            if (s.type === "free") return '<td class="ok">liber</td>';
+            if (s.type === "reserved") return '<td class="res">rezervat</td>';
+            const c = s.here.map(x => x.c).join(", ");
+            return s.type === "sport" ? `<td class="may">${c} sport</td>` : `<td>${c}</td>`;
+        }).join("") + "</tr>";
+    }
+    box.innerHTML = `<div class="week-head"><div><h2 class="block-title">Cabinetul ${escapeHTML(r)}, toată săptămâna</h2>
+        <div class="hint" style="margin:0 2px">${home.length ? "Aici stă clasa " + home.join(", ") : "Nicio clasă nu stă aici"}</div></div>
+        <button type="button" class="btn-light" id="weekClose">Închide</button></div>
+        <div class="table-card"><table><thead><tr><th style="width:44px">Ora</th>${days.map(d => `<th>${d}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+// ultima lecție din cabinet în ziua dată (0 = nicio lecție)
+function lastLesson(room, day) {
+    for (let h = 7; h >= 1; h--) if (roomStatus(room, day, h).type !== "free") return h;
+    return 0;
+}
+function renderShift() {
+    const rows = allRooms().filter(r => !RESERVED_ROOMS.includes(r)).map(r => {
+        const last = days.map(d => lastLesson(r, d));
+        return { r, last, max: Math.max(...last), sum: last.reduce((a, b) => a + b, 0) };
+    }).sort((a, b) => a.max - b.max || a.sum - b.sum || natural(a.r, b.r));
+    el("shiftTable").innerHTML = `<table><thead><tr><th style="width:74px">Cabinet</th>${days.map(d => `<th>${d}</th>`).join("")}</tr></thead><tbody>` +
+        rows.map(x => `<tr><td class="hour">${escapeHTML(x.r)}<small>${classesIn(x.r).join(", ") || "fără clasă"}</small></td>` +
+            x.last.map(h => `<td class="${h <= 5 ? "ok" : ""}">${h ? times[h].split("–")[1] : "liber"}</td>`).join("") + "</tr>").join("") +
+        "</tbody></table>";
+}
+
+function renderPlaces() {
+    renderShift();
+    el("roomOptions").innerHTML = allRooms().map(r => `<option value="${escapeHTML(r)}"></option>`).join("");
+    el("placeHint").textContent = "Lista pentru " + ROOMS_PERIOD + ". Albastru: s-a schimbat față de lista trecută. Portocaliu: schimbat de tine. Apasă pe o clasă ca să-i schimbi cabinetul.";
+    el("placeGrid").innerHTML = classes.map(c => {
+        const mine = c in myRooms.classes, r = roomOf(c);
+        const was = mine ? ROOMS[c] || "fără" : ROOMS_OLD[c];
+        return `<button type="button" class="pl ${mine ? "mine" : was ? "new" : ""}" data-class="${c}"><b>${c}</b>` +
+            (r ? `<i>${escapeHTML(r)}</i>` : '<i class="no">—</i>') + (was ? `<small>era ${was}</small>` : "") + "</button>";
+    }).join("");
+
+    const ch = Object.keys(myRooms.classes).sort(natural);
+    const row = (key, name, text) => `<div class="row"><b>${name}</b><span>${text}</span><button type="button" class="btn-light" ${key}>Anulează</button></div>`;
+    el("myChanges").innerHTML = ch.length + myRooms.extra.length ? '<div class="my-changes"><span class="lbl">Modificările tale</span>' +
+        ch.map(c => row(`data-undo="${c}"`, c, (ROOMS[c] || "fără") + " → " + (escapeHTML(myRooms.classes[c]) || "fără cabinet"))).join("") +
+        myRooms.extra.map(r => row(`data-undo-room="${escapeHTML(r)}"`, escapeHTML(r), "cabinet adăugat")).join("") +
+        '<div class="my-actions"><button type="button" id="copyChanges" class="btn-light">Copiază modificările</button></div></div>' : "";
+    el("footer").textContent = "Cabinete V–XII conform amplasării " + ROOMS_PERIOD + "." +
+        (ch.length ? " Pe acest dispozitiv ai schimbat: " + ch.join(", ") + "." : "");
+}
+
+// după orice schimbare de cabinet: reface toate filele
+function roomsChanged() {
+    applyRooms();
+    classes.forEach(c => days.forEach(d => Object.values(classSchedules[c][d]).forEach(items =>
+        items.forEach(it => { it.room = escapeHTML(roomOf(c)); }))));
+    showTeacher(select.value);
+    showClass(classState.cls);
+    renderFree();
+    renderRooms();
+    renderPlaces();
+}
+
+// „a3” → „A/3”, „biblioteca” → „bibl.”
+function cleanRoom(t) {
+    t = t.trim().replace(/^cab\.?\s*/i, "").slice(0, 20);
+    if (/^bibl/i.test(t)) return "bibl.";
+    const m = t.match(/^a\s*[\/\-. ]?\s*(\d+)$/i);
+    return m ? "A/" + m[1] : t.toUpperCase() === t ? t : t.replace(/^(\d+)([a-z])$/, (x, n, l) => n + l.toUpperCase());
+}
+function say(text, warn) {
+    el("editMsg").textContent = text;
+    el("editMsg").classList.toggle("warn", !!warn);
+}
+
+function saveRoom() {
+    const c = el("editClass").value, r = cleanRoom(el("editRoom").value);
+    if (!c) {
+        if (!r) return say("Scrie numărul cabinetului.", true);
+        if (allRooms().includes(r)) return say("Cabinetul " + r + " este deja în listă.", true);
+        myRooms.extra.push(r);
+        const ok = saveMyRooms();
+        roomsChanged();
+        el("editRoom").value = "";
+        return say("Am adăugat cabinetul " + r + "." + (ok ? "" : " Se pierde când închizi pagina."), !ok);
+    }
+    const before = roomOf(c);
+    if (r === before) return say("Clasa " + c + (r ? " este deja în cabinetul " + r + "." : " nu are cabinet."), true);
+    if (r === (ROOMS[c] || "")) delete myRooms.classes[c]; else myRooms.classes[c] = r;
+    const ok = saveMyRooms();
+    roomsChanged();
+    let text = r ? "Gata: clasa " + c + (before ? ", din " + before + " în " + r + "." : ", în cabinetul " + r + ".")
+                 : "Gata: clasa " + c + " nu mai are cabinet.";
+    // două clase în același cabinet: câte lecții se suprapun
+    const others = r ? classesIn(r).filter(x => x !== c) : [];
+    if (others.length) {
+        let n = 0;
+        days.forEach(d => { for (let h = 1; h <= 7; h++) if (roomStatus(r, d, h).here.length > 1) n++; });
+        text += " Atenție: în " + r + " stă și clasa " + others.join(", ") +
+            (n ? " și se suprapun " + (n === 1 ? "la o lecție" : "la " + n + (n % 100 >= 20 || (n % 100 === 0) ? " de" : "") + " lecții") + " pe săptămână." : ", dar lecțiile nu se suprapun.");
+    }
+    const reserved = RESERVED_ROOMS.includes(r);
+    if (reserved) text += " Atenție: cabinetul " + r + " este rezervat.";
+    if (!ok) text += " Se pierde când închizi pagina.";
+    say(text, others.length || reserved || !ok);
+}
+
+function initRooms() {
+    el("editClass").innerHTML = classes.map(c => `<option value="${c}">${c}</option>`).join("") +
+        '<option value="">Fără clasă (doar adaugă cabinetul)</option>';
+    const pick = c => { el("editClass").value = c; el("editRoom").value = roomOf(c); say(""); };
+    pick(classes.includes("5A") ? "5A" : classes[0]);
+
+    el("rDaySeg").addEventListener("click", e => {
+        const b = e.target.closest("button[data-day]");
+        if (b) { roomState.day = b.dataset.day; renderRooms(); }
+    });
+    el("rHourSeg").addEventListener("click", e => {
+        const b = e.target.closest("button[data-hour]");
+        if (b) { roomState.hour = Number(b.dataset.hour); renderRooms(); }
+    });
+    el("roomResult").addEventListener("click", e => {
+        const b = e.target.closest(".rcard");
+        if (!b) return;
+        roomState.room = b.dataset.room;
+        renderWeek();
+        el("roomWeek").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    el("roomWeek").addEventListener("click", e => {
+        if (e.target.id === "weekClose") { roomState.room = ""; renderWeek(); }
+    });
+    el("editClass").addEventListener("change", () => { const c = el("editClass").value; c ? pick(c) : (el("editRoom").value = "", say("")); });
+    el("editRoom").addEventListener("focus", () => el("editRoom").select());
+    el("editRoom").addEventListener("keydown", e => { if (e.key === "Enter") saveRoom(); });
+    el("editSave").addEventListener("click", saveRoom);
+    el("placeGrid").addEventListener("click", e => {
+        const b = e.target.closest(".pl");
+        if (!b) return;
+        pick(b.dataset.class);
+        el("editRoom").scrollIntoView({ behavior: "smooth", block: "center" });
+        el("editRoom").focus({ preventScroll: true });
+    });
+    el("myChanges").addEventListener("click", async e => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.id === "copyChanges") {
+            const text = "Modificări cabinete:\n" + [...Object.keys(myRooms.classes).sort(natural).map(c => c + " – " + (myRooms.classes[c] || "fără cabinet")),
+                ...myRooms.extra.map(r => "cabinet nou: " + r)].join("\n");
+            try { await navigator.clipboard.writeText(text); b.textContent = "Copiat"; }
+            catch (err) { say(text, true); }
+            return;
+        }
+        if (b.dataset.undo) delete myRooms.classes[b.dataset.undo];
+        else myRooms.extra = myRooms.extra.filter(r => r !== b.dataset.undoRoom);
+        saveMyRooms();
+        roomsChanged();
+        if (el("editClass").value) el("editRoom").value = roomOf(el("editClass").value);
+        say("Am anulat modificarea.");
+    });
+    renderRooms();
+    renderPlaces();
+}
+
+/* =====================================================================
+   ICONIȚA PE ECRANUL TELEFONULUI
+   ===================================================================== */
+function initInstall() {
+    const btn = el("installBtn"), help = el("installHelp");
+    let promptEvent = null;
+    const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    if (!installed && (ios || /Android/.test(navigator.userAgent))) btn.hidden = false;
+    window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); promptEvent = e; btn.hidden = false; });
+    window.addEventListener("appinstalled", () => { btn.hidden = true; help.hidden = true; });
+    btn.addEventListener("click", async () => {
+        if (promptEvent) { promptEvent.prompt(); await promptEvent.userChoice; promptEvent = null; return; }
+        help.textContent = ios
+            ? "În Safari: apasă butonul de partajare (pătratul cu săgeata în sus), apoi „Adaugă la ecranul principal”."
+            : "În Chrome: apasă cele trei puncte din colțul de sus, apoi „Adaugă pe ecranul de pornire”.";
+        help.hidden = false;
+    });
+    if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
 fillSelect();
 
 const preferred = teachers.find(t => normalizeText(t).includes("guranda adrian")) || teachers[0];
 showTeacher(preferred);
 initClass();
 initFree();
-if (/^#clas/i.test(location.hash)) showView("viewClass");
+const startHash = location.hash;
+initRooms();
+initInstall();
+if (/^#clas/i.test(startHash)) showView("viewClass");
+if (startHash === "#cabinete") showView("viewRooms");
 </script>
 
 </body>
